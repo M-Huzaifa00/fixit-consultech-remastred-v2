@@ -1,0 +1,170 @@
+/* Careers page (Careers.dc.html, "careers additions"), on top of services.css and the homepage
+   header/footer in globals.css. Changes from the design are marked "changed:"; motion only ever
+   animates transform and opacity (no box-shadow, filter, width, height or top). */
+
+/* changed: the content sits inside the homepage's .fx shell, whose headings are 700; the service
+   look is 500. */
+.cr-page .sv h1,.cr-page .sv h2,.cr-page .sv h3,.cr-page .sv h4{font-weight:500}
+.cr-page main.sv{line-height:1.55}
+.cr-sr{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+
+/* hero board */
+.cr-ring svg{width:100%;height:100%;overflow:visible;display:block}
+.cr-board{display:flex;flex-direction:column;gap:12px}
+.cr-seg{display:flex;padding:4px;border-radius:999px;background:#F4F6F8;position:relative;margin-bottom:4px}
+.cr-seg button{flex:1;position:relative;z-index:1;min-height:36px;border:0;border-radius:999px;background:transparent;color:#475467;font:500 13px/1.2 Inter,sans-serif;transition:color 200ms;padding:0 8px}
+.cr-seg button::after{content:'';position:absolute;left:0;right:0;top:-4px;bottom:-4px}
+.cr-seg button[aria-pressed="true"]{color:#FFFFFF}
+.cr-seg-ind{position:absolute;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);border-radius:999px;background:#0D2138;transform:translateX(calc(var(--i,0)*100%));transition:transform 320ms var(--e)}
+/* changed: the "match" ring is an outline whose colour fades, not an animated box-shadow */
+.cr-row{display:flex;gap:14px;align-items:flex-start;padding:16px;border:1px solid #EEF1F4;border-radius:16px;color:#101828;outline:3px solid transparent;outline-offset:0;transition:border-color 250ms var(--e),background-color 250ms var(--e),outline-color 250ms var(--e)}
+.cr-row:hover{color:#101828;border-color:#D0D5DD}
+.cr-row.is-match{border-color:#2174BA;background:#F3F8FC;outline-color:rgba(33,116,186,.12)}
+.cr-row:focus-visible{outline:2px solid #2174BA;outline-offset:3px}
+.cr-row-t{font:600 17px/24px 'Inter Tight',Inter,sans-serif;color:#0D2138;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.cr-row-m{font-size:13px;line-height:18px;color:#475467;margin-top:2px}
+.cr-reqs{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.cr-req{white-space:nowrap;display:inline-flex;align-items:center;height:24px;padding:0 9px;border-radius:999px;background:#FFFFFF;border:1px solid #E4E7EC;font:500 12px/1 Inter,sans-serif;color:#344054}
+/* changed: hidden (not just transparent) when it doesn't match, so screen readers only hear it once */
+.cr-row:not(.is-match) .cr-match{display:none}
+.cr-row.is-match .cr-match{animation:crIn 220ms var(--e) both}
+.cr-go{margin-left:auto;align-self:center;width:36px;height:36px;border-radius:999px;background:#EAF3FA;color:#2174BA;display:flex;align-items:center;justify-content:center;flex:none;transition:background-color 200ms,color 200ms}
+.cr-row:hover .cr-go,.cr-row.is-match .cr-go{background:#2174BA;color:#FFFFFF}
+.cr-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:4px;font-size:13px;line-height:18px;color:#475467}
+/* floating cards: the homepage parallax wrapper (.fx-par) around a float loop (.fx-float) */
+.cr-fl1{left:-28px;bottom:-28px}
+.cr-fl2{right:-24px;top:-24px}
+.cr-card{background:#FFFFFF;border-radius:16px;padding:12px 14px;box-shadow:0 24px 48px -20px rgba(0,0,0,.55);display:flex;align-items:center;gap:10px;font-size:13px;line-height:18px;color:#344054;white-space:nowrap}
+.cr-card strong{display:block;color:#101828;font:600 15px/20px 'Inter Tight',Inter,sans-serif}
+
+/* roles */
+.cr-roles{display:flex;flex-direction:column;gap:16px;max-width:1040px;margin:0 auto}
+/* changed: the open card's shadow lives on a pseudo-element that fades in */
+.cr-role{position:relative;background:#FFFFFF;border-radius:24px;border:1px solid #E4E7EC;transition:border-color 250ms var(--e);scroll-margin-top:96px}
+.cr-role::after{content:'';position:absolute;inset:-1px;border-radius:inherit;box-shadow:0 24px 48px -32px rgba(13,33,56,.35);opacity:0;transition:opacity 250ms var(--e);pointer-events:none}
+.cr-role.is-open{border-color:#A9CDEA}
+.cr-role.is-open::after{opacity:1}
+.cr-role:focus{outline:none}
+.cr-role:focus-visible{outline:2px solid #2174BA;outline-offset:3px;border-radius:24px}
+.cr-role-h{display:flex;gap:20px;align-items:center;padding:28px}
+.cr-role-h .sv-ico{width:52px;height:52px;flex:none}
+.cr-role-tt{flex:1;min-width:0;display:flex;flex-direction:column;gap:10px}
+.cr-role h3{font-size:28px;line-height:34px;letter-spacing:-0.015em;color:#0D2138}
+.cr-chips{display:flex;gap:8px;flex-wrap:wrap}
+.cr-chip{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 11px;border-radius:999px;background:#F4F6F8;color:#344054;font:500 13px/1 Inter,sans-serif}
+.cr-chip svg{color:#475467}
+.cr-role-a{display:flex;gap:8px;align-items:center;flex:none}
+.cr-tog{width:44px;height:44px;border-radius:999px;border:1px solid #D0D5DD;background:#FFFFFF;color:#344054;display:flex;align-items:center;justify-content:center;transition:transform 300ms var(--e),background-color 200ms,border-color 200ms,color 200ms}
+.cr-tog:hover{border-color:#98A2B3}
+.is-open .cr-tog{transform:rotate(180deg);background:#0D2138;border-color:#0D2138;color:#FFFFFF}
+.cr-body{display:grid;grid-template-rows:0fr;transition:grid-template-rows 380ms var(--e)}
+.is-open .cr-body{grid-template-rows:1fr}
+.cr-body>div{overflow:hidden;min-height:0}
+.cr-in{margin:0 28px;padding:24px 0 28px;border-top:1px solid #EEF1F4;display:flex;flex-direction:column;gap:24px}
+.cr-sum{font-size:18px;line-height:28px;color:#344054;max-width:760px}
+.cr-cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.cr-col{background:#F4F6F8;border-radius:16px;padding:22px}
+.cr-col h4{margin:0 0 14px;font:600 15px/22px Inter,sans-serif;color:#0D2138}
+.cr-page .sv .cr-col h4{font-weight:600}
+.cr-col li{display:flex;gap:10px;align-items:flex-start;font-size:15px;line-height:22px;color:#344054;padding:6px 0}
+.cr-col li svg{color:#159875;margin-top:3px}
+.is-open .cr-col{animation:svFade 420ms var(--e) both}
+.is-open .cr-col:nth-child(2){animation-delay:80ms}
+.is-open .cr-col:nth-child(3){animation-delay:160ms}
+
+/* team */
+.cr-team{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.cr-mem{display:flex;flex-direction:column;gap:14px}
+.cr-ph{position:relative;aspect-ratio:4/5;border-radius:20px;overflow:hidden;background:#174A80}
+.cr-ph img{width:100%;height:100%;object-fit:cover;object-position:50% 18%;display:block;transition:transform 600ms var(--e)}
+.cr-mem:hover .cr-ph img{transform:scale(1.03)}
+.cr-clip.fx-go .cr-ph img{animation:fxClip 1000ms var(--e) calc(120ms + var(--d,0)*90ms) both}
+.cr-mem h3{font-size:20px;line-height:28px;color:#0D2138}
+.cr-mem p{font-size:15px;line-height:22px;color:#475467}
+
+/* how applying works */
+.cr-ready{display:flex;flex-direction:column;gap:10px;margin-top:8px;padding:20px;background:#F4F6F8;border-radius:16px}
+.cr-ready h3{font:600 15px/22px Inter,sans-serif;color:#0D2138}
+.cr-page .sv .cr-ready h3{font-weight:600}
+.cr-ready ul{display:flex;flex-direction:column;gap:10px}
+.cr-ready li{display:flex;gap:10px;align-items:center;font-size:15px;line-height:22px;color:#344054}
+.cr-ready li svg{color:#2174BA}
+/* changed: the rail fills with scaleY (set by the motion engine), not by animating height */
+.cr-page .sv-rail>span{height:100%;transform-origin:top;transition:transform 600ms var(--e)}
+.cr-page .sv-step-n{transition:background-color 300ms var(--e),border-color 300ms var(--e),color 300ms var(--e)}
+.cr-page .sv-step.is-done .sv-step-n{background:#2174BA;border-color:#2174BA;color:#FFFFFF}
+.cr-page .sv-step.is-done h3{color:#0D2138}
+
+/* offices */
+.cr-off{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.cr-o{background:#F4F6F8;border-radius:20px;padding:26px;display:flex;flex-direction:column;gap:12px;min-height:260px}
+.sv-grey .cr-o{background:#FFFFFF}
+.sv-grey .cr-o.is-hq,.cr-o.is-hq{background:#0D2138;color:#E4ECF4}
+.cr-o h3{font-size:24px;line-height:30px;color:#0D2138}
+.cr-o.is-hq h3{color:#FFFFFF}
+.cr-o-c{font-size:14px;line-height:20px;color:#475467}
+.cr-o.is-hq .cr-o-c,.cr-o.is-hq .cr-o-a{color:#C9D4E0}
+.cr-o.is-hq .cr-o-note{font-weight:600;color:#FFFFFF}
+.cr-time{font:500 40px/44px 'Inter Tight',Inter,sans-serif;letter-spacing:-0.02em;color:#0D2138;font-variant-numeric:tabular-nums;margin-top:auto}
+.cr-o.is-hq .cr-time{color:#FFFFFF}
+.cr-st{display:inline-flex;align-items:center;gap:8px;font:500 13px/18px Inter,sans-serif;color:#117A5F}
+.cr-st.is-off{color:#475467}
+.cr-o.is-hq .cr-st{color:#5FD3AE}
+.cr-o.is-hq .cr-st.is-off{color:#C9D4E0}
+.cr-st .sv-dot{background:currentColor}
+.cr-o-a{font-size:14px;line-height:21px;color:#475467}
+
+/* closing call */
+.sv-cta .sv-btn-g{background:rgba(143,193,234,.16);color:#E4ECF4}
+.sv-cta .sv-btn-g:hover{background:rgba(143,193,234,.26);color:#FFFFFF}
+.sv-cta .cr-btn-w{background:#FFFFFF;color:#0D2138}
+.sv-cta .cr-btn-w:hover{background:#EAF3FA;color:#0D2138}
+
+/* application dialog */
+.cr-m-h{font:500 28px/34px 'Inter Tight',Inter,sans-serif;color:#0D2138;margin:0}
+.cr-m-h:focus{outline:none}
+.cr-m-sub{font-size:15px;line-height:23px;color:#475467;margin:6px 0 0}
+.cr-opt{color:#475467;font-weight:400}
+.cr-file{position:relative;display:flex;align-items:center;gap:12px;min-height:56px;padding:10px 14px;border:1.5px dashed #A9CDEA;border-radius:12px;background:#F3F8FC;color:#1B5F99;font:500 14px/20px Inter,sans-serif;cursor:pointer;overflow-wrap:anywhere}
+.cr-file:hover{border-color:#2174BA}
+.cr-file.is-bad{border-color:#B42318}
+.cr-file:focus-within{outline:2px solid #2174BA;outline-offset:2px}
+.cr-file input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.cr-hint{font-size:13px;line-height:18px;color:#475467}
+.sv-modal .sv-in[aria-invalid="true"]{border-color:#B42318}
+.cr-hp{position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden}
+.cr-sent{display:flex;flex-direction:column;gap:12px;align-items:flex-start}
+.cr-sent-i{width:48px;height:48px;border-radius:999px;background:#E7F6F1;color:#117A5F;display:flex;align-items:center;justify-content:center}
+
+@keyframes crIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+@container sv (max-width: 1100px){
+.cr-team,.cr-off{grid-template-columns:repeat(2,minmax(0,1fr))}
+.cr-cols{grid-template-columns:minmax(0,1fr)}
+}
+@container sv (max-width: 640px){
+.cr-fl{display:none}
+.cr-role-h{flex-wrap:wrap;padding:20px;gap:14px}
+.cr-role-h .sv-ico{display:none}
+.cr-role h3{font-size:22px;line-height:28px}
+.cr-role-tt{flex-basis:calc(100% - 60px)}
+.cr-role-a{width:100%}
+.cr-role-a .sv-btn{flex:1}
+.cr-role-a .cr-tog{position:absolute;right:20px;top:20px}
+.cr-in{margin:0 20px;padding:20px 0}
+.cr-sum{font-size:16px;line-height:26px}
+.cr-team{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.cr-mem h3{font-size:17px;line-height:24px}
+.cr-mem p{font-size:14px;line-height:20px}
+.cr-off{grid-template-columns:minmax(0,1fr)}
+.cr-o{min-height:0}
+.cr-time{margin-top:8px}
+}
+@container fx (max-width: 640px){
+.cr-page .fx-bigmark{font-size:11cqi}
+}
+@media (prefers-reduced-motion: reduce){
+.cr-seg-ind{transition:none}
+.cr-row.is-match .cr-match,.cr-clip.fx-go .cr-ph img{animation:none!important}
+.cr-mem:hover .cr-ph img{transform:none}
+}

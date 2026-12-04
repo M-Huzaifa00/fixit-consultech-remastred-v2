@@ -1,7 +1,9 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, Inter_Tight } from "next/font/google";
 import { MotionProvider } from "@/lib/motion";
+import { ConsultationRoot } from "@/components/consult/ConsultationDialog";
 import "./globals.css";
+import "./consult.css";
 
 // Self-hosted by next/font. The generated @font-face rules keep the real family names
 // ("Inter", "Inter Tight"), which is what the design's CSS asks for, so no CSS changes are needed.
@@ -28,7 +30,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       {/* Browser extensions (ColorZilla's cz-shortcut-listen, Grammarly, etc.) add attributes to
           <body> before React hydrates. This only silences attribute mismatches on this one element. */}
       <body suppressHydrationWarning>
-        <MotionProvider>{children}</MotionProvider>
+        <MotionProvider>
+          {children}
+          {/* The one consultation dialog; any button opens it with openConsultation(). */}
+          <ConsultationRoot />
+        </MotionProvider>
       </body>
     </html>
   );

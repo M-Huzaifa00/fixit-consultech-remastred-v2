@@ -7,7 +7,9 @@ import { Ico, css } from "../ui";
 import { useMotionPaused } from "@/lib/motion";
 
 /* eslint-disable @next/next/no-img-element */
-export function Footer() {
+/* Shared by the homepage and the Careers page. Off the homepage, section links go back to "/#…". */
+export function Footer({ onHome = true, current }: { onHome?: boolean; current?: "careers" }) {
+  const home = onHome ? "" : "/";
   const [nl, setNl] = useState(false);
   const { paused, togglePaused } = useMotionPaused();
   return (
@@ -37,11 +39,12 @@ export function Footer() {
           <nav aria-label="Company">
             <h2 className="fx-fh">Company</h2>
             <ul>
-              <li><a href="#why">Why FixIT</a></li>
-              <li><a href="#team">Our team</a></li>
-              <li><a href="#customers">Customers</a></li>
-              <li><a href="#pricing">Pricing</a></li>
-              <li><a href="#resources">Resources</a></li>
+              <li><Link href={home + "#why"}>Why FixIT</Link></li>
+              <li><Link href={home + "#team"}>Our team</Link></li>
+              <li><Link href={home + "#customers"}>Customers</Link></li>
+              <li><Link href={home + "#pricing"}>Pricing</Link></li>
+              <li><Link href={home + "#resources"}>Resources</Link></li>
+              <li><Link href="/careers" aria-current={current === "careers" ? "page" : undefined}>Careers</Link></li>
             </ul>
           </nav>
           <nav aria-label="Services">
@@ -56,11 +59,11 @@ export function Footer() {
           <nav aria-label="Industries">
             <h2 className="fx-fh">Industries</h2>
             <ul>
-              <li><a href="#industries">SaaS &amp; Tech</a></li>
-              <li><a href="#industries">CPA firms</a></li>
-              <li><a href="#industries">Real Estate</a></li>
-              <li><a href="#industries">Veterinary Practices</a></li>
-              <li><a href="#industries">Healthcare</a></li>
+              <li><Link href={home + "#industries"}>SaaS &amp; Tech</Link></li>
+              <li><Link href={home + "#industries"}>CPA firms</Link></li>
+              <li><Link href={home + "#industries"}>Real Estate</Link></li>
+              <li><Link href={home + "#industries"}>Veterinary Practices</Link></li>
+              <li><Link href={home + "#industries"}>Healthcare</Link></li>
             </ul>
           </nav>
           <div className="fx-foot-nl">

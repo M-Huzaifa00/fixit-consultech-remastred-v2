@@ -12,6 +12,11 @@
      .fx-rv / .fx-draw                              scroll reveals (visible by default)
      [data-countup-group] > [data-countup]          count-ups (final value is in the markup)
      [data-loop-zone]                               infinite animations pause (.fx-off) offscreen
+     [data-clock-tz] (+ data-clock-hours="9-18", data-clock-days="weekdays")
+       > [data-clock-time] (data-clock-label), [data-clock-state], [data-clock-dot]
+                                                    office clocks, text only, every 30 s
+     [data-steps][data-rail="even"]                 stepper rail filled evenly per step
+     .fx-hero-v, [data-parallax]                    pointer parallax (--px / --py), desktop only
      .fx-spot .fx-mag .fx-tilt .fx-hero-v           pointer effects                          */
 
 const ACT_AGO = ["Just now", "2h ago", "Yesterday"];
@@ -36,10 +41,11 @@ export function applyStep(sec: HTMLElement | null, n: number) {
   const label = sec.querySelector("[data-step-label]");
   if (label) textNode(label).nodeValue = `Step ${n + 1} of ${total}`;
   const rail = sec.querySelector<HTMLElement>("[data-rail-fill]");
-  if (rail) rail.style.transform = `scaleY(${Math.min(1, (n + 0.35) / (total - 0.65)).toFixed(4)})`;
+  const fill = sec.dataset.rail === "even" ? (total > 1 ? n / (total - 1) : 1) : (n + 0.35) / (total - 0.65);
+  if (rail) rail.style.transform = `scaleY(${Math.max(0, Math.min(1, fill)).toFixed(4)})`;
   const pct = Math.round(((n + 1) / total) * 100);
-  const fill = sec.querySelector<HTMLElement>("[data-close-fill]");
-  if (fill) fill.style.clipPath = `inset(0 ${100 - pct}% 0 0 round 999px)`;
+  const closeFill = sec.querySelector<HTMLElement>("[data-close-fill]");
+  if (closeFill) closeFill.style.clipPath = `inset(0 ${100 - pct}% 0 0 round 999px)`;
   const pctEl = sec.querySelector("[data-close-pct]");
   if (pctEl) textNode(pctEl).nodeValue = pct + "%";
   // Activity feed: the newest three entries up to this step, newest first.
@@ -54,6 +60,33 @@ export function applyStep(sec: HTMLElement | null, n: number) {
     const ago = row.querySelector("[data-ago]");
     if (ago) textNode(ago).nodeValue = ACT_AGO[k];
   });
+}
+
+/* One office clock: local time, and whether it is inside working hours there.
+   Hours default to 8-19 every day; a card can set data-clock-hours="9-18" data-clock-days="weekdays". */
+function tickClock(card: HTMLElement, now: Date) {
+  const tz = card.dataset.clockTz!;
+  const [from, to] = (card.dataset.clockHours || "8-19").split("-").map(Number);
+  const weekdays = card.dataset.clockDays === "weekdays";
+  let time = "--:--";
+  let on = false;
+  try {
+    time = new Intl.DateTimeFormat("en-US", { hour: "numeric", minute: "2-digit", timeZone: tz }).format(now);
+    const hr = Number(new Intl.DateTimeFormat("en-US", { hour: "numeric", hourCycle: "h23", timeZone: tz }).format(now));
+    const day = new Intl.DateTimeFormat("en-US", { weekday: "short", timeZone: tz }).format(now);
+    on = hr >= from && hr < to && (!weekdays || (day !== "Sat" && day !== "Sun"));
+  } catch {}
+  const t = card.querySelector<HTMLElement>("[data-clock-time]");
+  if (t) {
+    textNode(t).nodeValue = time;
+    if (t.dataset.clockLabel) t.setAttribute("aria-label", t.dataset.clockLabel + ": " + time);
+  }
+  const st = card.querySelector<HTMLElement>("[data-clock-state]");
+  if (st) {
+    if (st.lastChild && st.lastChild.nodeType === 3) st.lastChild.nodeValue = on ? "Working hours" : "After hours";
+    st.classList.toggle("is-off", !on);
+  }
+  card.querySelector("[data-clock-dot]")?.classList.toggle("is-off", !on);
 }
 
 /* Animates a number inside an element's own text node (React keeps ownership of the node). */
@@ -177,6 +210,27 @@ export function startHomeMotion(root: HTMLElement): () => void {
   document.addEventListener("visibilitychange", onVis);
   off.push(() => document.removeEventListener("visibilitychange", onVis));
 
+  /* ---------------- office clocks (text only, no re-render) ---------------- */
+  const clocks = Array.from(root.querySelectorAll<HTMLElement>("[data-clock-tz]"));
+  if (clocks.length) {
+    const tickClocks = () => {
+      const now = new Date();
+      for (const card of clocks) tickClock(card, now);
+    };
+    tickClocks();
+    const id = setInterval(() => {
+      if (!document.hidden) tickClocks();
+    }, 30000);
+    const onShow = () => {
+      if (!document.hidden) tickClocks();
+    };
+    document.addEventListener("visibilitychange", onShow);
+    off.push(() => {
+      clearInterval(id);
+      document.removeEventListener("visibilitychange", onShow);
+    });
+  }
+
   /* ---------------- count-ups (text only, no re-render) ---------------- */
   if (hasIO && !reduce) {
     let cr = 0;
@@ -232,7 +286,7 @@ export function startHomeMotion(root: HTMLElement): () => void {
     const sp = t.closest<HTMLElement>(".fx-spot");
     const mg = !reduce && fine ? t.closest<HTMLElement>(".fx-mag") : null;
     const tl = !reduce && fine && w.innerWidth > 1100 ? t.closest<HTMLElement>(".fx-tilt") : null;
-    if (!hv || !hv.isConnected) hv = root.querySelector<HTMLElement>(".fx-hero-v");
+    if (!hv || !hv.isConnected) hv = root.querySelector<HTMLElement>(".fx-hero-v, [data-parallax]");
     // read
     const spR = sp?.getBoundingClientRect();
     const mgR = mg?.getBoundingClientRect();

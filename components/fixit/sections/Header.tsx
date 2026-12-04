@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { memo, useState } from "react";
 import { I, P } from "../data";
 import { MegaMenus, type MegaKey } from "../MegaMenus";
@@ -7,7 +8,10 @@ import { Arrow, Ico, useFx } from "../ui";
 
 /* Scrolled state (.is-s) and the progress line (--prog) are written by the motion engine
    (components/fixit/engine.ts) straight to the DOM; only the menus live in React state. */
-export const Header = memo(function Header({ drawerOpen }: { drawerOpen: boolean }) {
+/* Shared by the homepage and the Careers page. Off the homepage (onHome={false}) the logo and
+   section links go back to "/" and "/#…". */
+export const Header = memo(function Header({ drawerOpen, onHome = true }: { drawerOpen: boolean; onHome?: boolean }) {
+  const home = onHome ? "" : "/";
   const { openForm, openDrawer, pickInd } = useFx();
   const [menu, setMenu] = useState<MegaKey>(null);
 
@@ -31,13 +35,13 @@ export const Header = memo(function Header({ drawerOpen }: { drawerOpen: boolean
       }}
     >
       <div className="fx-wrap fx-hdr-in">
-        <a href="#top" className="fx-logo" aria-label="FixIT Consul-Tech, back to top">
+        <Link href={onHome ? "#top" : "/"} className="fx-logo" aria-label={onHome ? "FixIT Consul-Tech, back to top" : "FixIT Consul-Tech home"}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={P.logoWhite} alt="FixIT Consul-Tech" width={104} height={36} />
-        </a>
+        </Link>
         <nav className="fx-nav" aria-label="Main">
           <ul className="fx-nav-ul">
-            <li><a className="fx-nl" href="#why" onMouseEnter={closeMenu}>Why FixIT</a></li>
+            <li><Link className="fx-nl" href={home + "#why"} onMouseEnter={closeMenu}>Why FixIT</Link></li>
             <li>
               <button
                 type="button"
@@ -64,9 +68,9 @@ export const Header = memo(function Header({ drawerOpen }: { drawerOpen: boolean
                 <Ico d={I.chev} className="fx-i fx-chev" />
               </button>
             </li>
-            <li><a className="fx-nl" href="#customers" onMouseEnter={closeMenu}>Customers</a></li>
-            <li><a className="fx-nl" href="#pricing" onMouseEnter={closeMenu}>Pricing</a></li>
-            <li><a className="fx-nl" href="#resources" onMouseEnter={closeMenu}>Resources</a></li>
+            <li><Link className="fx-nl" href={home + "#customers"} onMouseEnter={closeMenu}>Customers</Link></li>
+            <li><Link className="fx-nl" href={home + "#pricing"} onMouseEnter={closeMenu}>Pricing</Link></li>
+            <li><Link className="fx-nl" href={home + "#resources"} onMouseEnter={closeMenu}>Resources</Link></li>
           </ul>
         </nav>
         <div className="fx-hdr-r">
@@ -91,7 +95,7 @@ export const Header = memo(function Header({ drawerOpen }: { drawerOpen: boolean
         </div>
       </div>
 
-      <MegaMenus menu={menu} onHome onOpen={setMenu} onClose={() => setMenu(null)} onPickInd={pickInd} />
+      <MegaMenus menu={menu} onHome={onHome} onOpen={setMenu} onClose={() => setMenu(null)} onPickInd={pickInd} />
       <span className="fx-prog" data-progress aria-hidden="true" />
     </header>
   );

@@ -2,12 +2,13 @@
 
 /* eslint-disable @next/next/no-img-element */
 import Link from "next/link";
-import { useCallback, useEffect, useRef, useState, type CSSProperties, type FormEvent, type KeyboardEvent, type MouseEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type FormEvent, type KeyboardEvent } from "react";
 import { I, P, PHONE, PHONE_HREF } from "../fixit/data";
 import { useInterval, useScrollProgress, useTween } from "@/lib/hooks";
 import { useMotionPaused, useReducedMotion } from "@/lib/motion";
-import { submitConsultation } from "@/lib/consultation";
+import { openConsultation } from "@/lib/consultStore";
 import { MegaMenus, type MegaKey } from "../fixit/MegaMenus";
+import { Faq } from "./Faq";
 import { industryStore } from "../fixit/industryStore";
 import {
   HUB_NODES,
@@ -285,16 +286,10 @@ export default function ServicePage({ k }: { k: SvcKey }) {
   const [scrolled, setScrolled] = useState(false);
   const [menu, setMenu] = useState<MegaKey>(null);
   const [drawer, setDrawer] = useState(false);
-  const [faq, setFaq] = useState(0);
   const [stepOn, setStepOn] = useState(N - 1);
-  const [modal, setModal] = useState<null | "form" | "sent">(null);
-  const [prefill, setPrefill] = useState("");
-  const [sending, setSending] = useState(false);
-  const [sendErr, setSendErr] = useState(false);
 
   const progRef = useRef<HTMLSpanElement>(null);
   const visRef = useRef<HTMLElement>(null);
-  const returnTo = useRef<HTMLElement | null>(null);
   const burgerRef = useRef<HTMLButtonElement>(null);
 
   /* Header state, progress line and the step that is "on" (top above 60% of the viewport). */
@@ -386,31 +381,12 @@ export default function ServicePage({ k }: { k: SvcKey }) {
     };
   }, [reduce]);
 
-  /* ----- modal ----- */
-  const openWith = useCallback((val: string) => {
-    returnTo.current = document.activeElement as HTMLElement | null;
-    setPrefill(val || "");
-    setSendErr(false);
+  /* ----- consultation dialog: opens with this page's service pre-ticked ----- */
+  const openWith = (val: string) => {
     setMenu(null);
-    setModal("form");
-    setTimeout(() => document.getElementById("sv-f-name")?.focus(), 60);
-  }, []);
-  const openForm = () => openWith("");
-  const closeForm = useCallback(() => {
-    setModal(null);
-    const r = returnTo.current;
-    if (r && r.focus) setTimeout(() => r.focus(), 0);
-  }, []);
-  const formSubmit = async (e: FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    if (sending) return;
-    setSending(true);
-    setSendErr(false);
-    const ok = await submitConsultation(e.currentTarget, SVC_HREF[k]);
-    setSending(false);
-    if (ok) setModal("sent");
-    else setSendErr(true);
+    openConsultation({ email: val || undefined, service: SVC_META[k].name });
   };
+  const openForm = () => openWith("");
   const ctaSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const inp = e.currentTarget.querySelector("input");
@@ -706,30 +682,7 @@ export default function ServicePage({ k }: { k: SvcKey }) {
               <div className="sv-head">
                 <h2 id="sv-faq-h" className="sv-h2">{s.faqH}</h2>
               </div>
-              <div className="sv-faq">
-                {s.faq.map((f, i) => (
-                  <div key={f.q} className={"sv-fq " + (faq === i ? "is-open" : "")}>
-                    <h3 style={{ margin: 0 }}>
-                      <button
-                        type="button"
-                        className="sv-fq-b"
-                        id={"sv-fq-b" + i}
-                        aria-expanded={faq === i}
-                        aria-controls={"sv-fq-p" + i}
-                        onClick={() => setFaq((cur) => (cur === i ? -1 : i))}
-                      >
-                        <span>{f.q}</span>
-                        <span className="sv-fq-i" aria-hidden="true"><Ico d="M12 5v14M5 12h14" s /></span>
-                      </button>
-                    </h3>
-                    <div className="sv-fq-a" id={"sv-fq-p" + i} role="region" aria-labelledby={"sv-fq-b" + i} inert={faq !== i}>
-                      <div>
-                        <p>{f.tbd ? <span className="sv-tbd">{f.a}</span> : f.a}</p>
-                      </div>
-                    </div>
-                  </div>
-                ))}
-              </div>
+              <Faq items={s.faq.map((f) => ({ q: f.q, a: f.tbd ? <span className="sv-tbd">{f.a}</span> : f.a }))} />
             </div>
           </section>
 
@@ -805,6 +758,7 @@ export default function ServicePage({ k }: { k: SvcKey }) {
                   <li><Link href="/#why">Why FixIT</Link></li>
                   <li><Link href="/#customers">Customers</Link></li>
                   <li><Link href="/#pricing">Pricing</Link></li>
+                  <li><Link href="/careers">Careers</Link></li>
                 </ul>
               </nav>
               <div>
@@ -826,96 +780,6 @@ export default function ServicePage({ k }: { k: SvcKey }) {
       </div>
 
       {/* ------------------------------------------------ overlays sit outside the .sv container */}
-      {modal && (
-        <div
-          className="sv-modal-bg"
-          onClick={(e: MouseEvent<HTMLDivElement>) => {
-            if (e.target === e.currentTarget) closeForm();
-          }}
-          onKeyDown={(e) => {
-            if (e.key === "Escape") return closeForm();
-            trapTab(e, e.currentTarget.querySelector(".sv-modal"));
-          }}
-        >
-          <div className="sv-modal" role="dialog" aria-modal="true" aria-labelledby="sv-m-h">
-            <button type="button" className="sv-x" aria-label="Close" onClick={closeForm}>
-              <Ico d={I.close} />
-            </button>
-            {modal === "form" && (
-              <>
-                <div style={{ paddingRight: 48 }}>
-                  <h2 id="sv-m-h" style={{ font: "500 28px/34px 'Inter Tight', Inter, sans-serif", color: "#0D2138" }}>Schedule a free consultation</h2>
-                  <p style={{ fontSize: 15, lineHeight: "23px", color: "#475467", margin: "6px 0 0" }}>{s.modalSub}</p>
-                </div>
-                <form className="sv-fg" onSubmit={formSubmit} aria-busy={sending}>
-                  <div className="sv-f">
-                    <label className="sv-lbl" htmlFor="sv-f-name">Name</label>
-                    <input id="sv-f-name" className="sv-in" name="name" autoComplete="name" required />
-                  </div>
-                  <div className="sv-f">
-                    <label className="sv-lbl" htmlFor="sv-f-co">Company</label>
-                    <input id="sv-f-co" className="sv-in" name="company" autoComplete="organization" required />
-                  </div>
-                  <div className="sv-f">
-                    <label className="sv-lbl" htmlFor="sv-f-size">Company size</label>
-                    <select id="sv-f-size" className="sv-in" name="size" required defaultValue="">
-                      <option value="">Select…</option>
-                      <option>1–10 people</option>
-                      <option>11–50 people</option>
-                      <option>51–200 people</option>
-                      <option>201–500 people</option>
-                      <option>500+ people</option>
-                    </select>
-                  </div>
-                  <div className="sv-f">
-                    <label className="sv-lbl" htmlFor="sv-f-turn">Annual turnover</label>
-                    <select id="sv-f-turn" className="sv-in" name="turnover" required defaultValue="">
-                      <option value="">Select…</option>
-                      <option>$100K–$500K</option>
-                      <option>$500K–$1M</option>
-                      <option>$1M–$5M</option>
-                      <option>$5M+</option>
-                    </select>
-                  </div>
-                  <div className="sv-f">
-                    <label className="sv-lbl" htmlFor="sv-f-phone">Phone <span style={{ color: "#475467", fontWeight: 400 }}>(optional)</span></label>
-                    <input id="sv-f-phone" className="sv-in" type="tel" name="phone" autoComplete="tel" />
-                  </div>
-                  <div className="sv-f">
-                    <label className="sv-lbl" htmlFor="sv-f-email">Work email</label>
-                    <input id="sv-f-email" className="sv-in" type="email" name="email" autoComplete="email" required defaultValue={prefill} />
-                  </div>
-                  <div className="sv-f sv-fw">
-                    <label className="sv-lbl" htmlFor="sv-f-web">Website <span style={{ color: "#475467", fontWeight: 400 }}>(optional)</span></label>
-                    <input id="sv-f-web" className="sv-in" type="url" name="website" autoComplete="url" placeholder="https://" />
-                  </div>
-                  {sendErr && (
-                    <p className="sv-err sv-fw" role="alert">
-                      We couldn’t send that just now. Please try again or call <a href={PHONE_HREF}>{PHONE}</a>.
-                    </p>
-                  )}
-                  <div className="sv-fw" style={{ display: "flex", justifyContent: "flex-end" }}>
-                    <button type="submit" className="sv-btn sv-btn-p" disabled={sending}>
-                      Request consultation
-                      <Arrow />
-                    </button>
-                  </div>
-                </form>
-              </>
-            )}
-            {modal === "sent" && (
-              <div style={{ display: "flex", flexDirection: "column", gap: 12, alignItems: "flex-start" }}>
-                <h2 id="sv-m-h" style={{ font: "500 28px/34px 'Inter Tight', Inter, sans-serif", color: "#0D2138" }}>Consultation requested</h2>
-                <p style={{ fontSize: 16, lineHeight: "26px", color: "#475467", margin: 0 }}>
-                  We’ll email you to book a time that suits you. You can also call <a href={PHONE_HREF}>{PHONE}</a>.
-                </p>
-                <button type="button" className="sv-btn sv-btn-g" onClick={closeForm}>Back to the page</button>
-              </div>
-            )}
-          </div>
-        </div>
-      )}
-
       {drawer && (
         <div
           ref={drawerRef}

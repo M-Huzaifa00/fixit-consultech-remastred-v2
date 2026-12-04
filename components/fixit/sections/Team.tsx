@@ -1,40 +1,12 @@
 "use client";
 
-import { useEffect, useRef } from "react";
 import { CITIES, P, TEAM } from "../data";
 import { css } from "../ui";
 
 /* eslint-disable @next/next/no-img-element */
-/* Local times are written straight into the city cards every 30s (they depend on the visitor's
-   clock, so they are filled in on the client). Nothing re-renders. */
-function tick(box: HTMLElement | null) {
-  if (!box) return;
-  const now = new Date();
-  box.querySelectorAll<HTMLElement>("[data-clock-tz]").forEach((card) => {
-    const tz = card.dataset.clockTz!;
-    let time = "--:--";
-    let hr = 12;
-    try {
-      time = new Intl.DateTimeFormat("en-US", { hour: "numeric", minute: "2-digit", timeZone: tz }).format(now);
-      hr = Number(new Intl.DateTimeFormat("en-US", { hour: "numeric", hourCycle: "h23", timeZone: tz }).format(now));
-    } catch {}
-    const on = hr >= 8 && hr < 19;
-    const t = card.querySelector("[data-clock-time]")?.firstChild;
-    if (t) t.nodeValue = time;
-    const st = card.querySelector("[data-clock-state]")?.lastChild;
-    if (st) st.nodeValue = on ? "Working hours" : "After hours";
-    card.querySelector("[data-clock-dot]")?.classList.toggle("is-off", !on);
-  });
-}
-
+/* Local times in the city cards are written by the motion engine (components/fixit/engine.ts,
+   [data-clock-tz]) every 30 s. They depend on the visitor's clock, so they fill in on the client. */
 export function Team() {
-  const cityRef = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    tick(cityRef.current);
-    const id = setInterval(() => tick(cityRef.current), 30000);
-    return () => clearInterval(id);
-  }, []);
-
   return (
     <section id="team" className="fx-sec fx-soft" aria-labelledby="fx-team-h">
       <div className="fx-wrap">
@@ -57,7 +29,7 @@ export function Team() {
             </article>
           ))}
         </div>
-        <div className="fx-city fx-rv" ref={cityRef}>
+        <div className="fx-city fx-rv">
           <div className="fx-city-l">
             <svg className="fx-city-orb" viewBox="0 0 100 100" aria-hidden="true">
               <circle cx="50" cy="50" r="18" fill="none" stroke="#8FC1EA" strokeWidth="2" />
@@ -74,7 +46,7 @@ export function Team() {
             <span className="fx-tbd fx-tbd-d" style={css("align-self: flex-start")}>Confirm before publishing</span>
           </div>
           {CITIES.map((c) => (
-            <div key={c.c} className="fx-city-c" data-clock-tz={c.tz}>
+            <div key={c.c} className="fx-city-c" data-clock-tz={c.tz} data-clock-hours="8-19">
               <span style={css("font-weight: 600; font-size: 15px; line-height: 22px")}>{c.c}</span>
               <span className="fx-cap" style={css("color: #475467")}>{c.r}</span>
               <span className="fx-city-t" style={css("margin-top: 8px")} data-clock-time>{"--:--"}</span>

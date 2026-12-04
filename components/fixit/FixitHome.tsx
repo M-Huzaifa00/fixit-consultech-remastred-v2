@@ -5,7 +5,8 @@ import { FxContext, type FxCtx } from "./ui";
 import { useMotionPaused } from "@/lib/motion";
 import { startHomeMotion } from "./engine";
 import { industryStore } from "./industryStore";
-import { ContactModal, MobileDrawer } from "./Overlays";
+import { openConsultation } from "@/lib/consultStore";
+import { MobileDrawer } from "./Overlays";
 import { Header } from "./sections/Header";
 import { Hero } from "./sections/Hero";
 import { Proof } from "./sections/Proof";
@@ -48,24 +49,12 @@ const Body = memo(function Body() {
 });
 
 export default function FixitHome() {
-  const [modal, setModal] = useState<null | "form" | "sent">(null);
-  const [prefill, setPrefill] = useState("");
   const [drawer, setDrawer] = useState(false);
   const { paused } = useMotionPaused();
   const rootRef = useRef<HTMLDivElement>(null);
-  const returnTo = useRef<HTMLElement | null>(null);
 
-  const openForm = useCallback((v?: string) => {
-    returnTo.current = document.activeElement as HTMLElement | null;
-    setPrefill(v || "");
-    setModal("form");
-    setTimeout(() => document.getElementById("fx-f-name")?.focus(), 60);
-  }, []);
-  const closeForm = useCallback(() => {
-    setModal(null);
-    const r = returnTo.current;
-    if (r && r.focus) setTimeout(() => r.focus(), 0);
-  }, []);
+  // A CTA email box passes its value, which prefills Work email in the consultation dialog.
+  const openForm = useCallback((v?: string) => openConsultation({ email: v || undefined }), []);
   const openDrawer = useCallback(() => setDrawer(true), []);
 
   // Stable for the life of the page.
@@ -81,21 +70,12 @@ export default function FixitHome() {
   return (
     <FxContext.Provider value={ctx}>
       <div ref={rootRef} className={"fx-root " + (paused ? "fx-still" : "")}>
-        {modal && (
-          <ContactModal
-            sent={modal === "sent"}
-            prefill={prefill}
-            onClose={closeForm}
-            onBgClose={() => setModal(null)}
-            onSubmit={() => setModal("sent")}
-          />
-        )}
         {drawer && (
           <MobileDrawer
             onClose={() => setDrawer(false)}
             onForm={() => {
               setDrawer(false);
-              openForm("");
+              openForm();
             }}
             onPickInd={(i) => {
               setDrawer(false);

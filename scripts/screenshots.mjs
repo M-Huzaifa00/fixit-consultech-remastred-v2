@@ -13,6 +13,7 @@ const ROUTES = {
   "cfo-advisory": "/services/cfo-advisory",
   "tax-preparation-filing": "/services/tax-preparation-filing",
   "systems-cloud-setup": "/services/systems-cloud-setup",
+  careers: "/careers",
 };
 const SIZES = [
   { w: 1440, h: 900, mobile: false },
